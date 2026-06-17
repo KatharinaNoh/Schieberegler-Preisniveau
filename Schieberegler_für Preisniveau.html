@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quantitaetsgleichung – Schieberegler P = M·U/H</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:Arial,sans-serif;background:#1F4E79;color:#fff}
+body{display:flex;align-items:center;justify-content:center;padding:32px 24px}
+.card{width:100%;max-width:620px;background:#0D2840;border-radius:16px;padding:32px 36px}
+
+/* Titel */
+.headline{font-size:20px;font-weight:700;color:#fff;margin-bottom:4px}
+.sub{font-size:12px;color:#9BBDD4;margin-bottom:28px}
+
+/* Formel oben */
+.formel{font-family:Cambria,Georgia,serif;font-size:42px;font-weight:700;
+  text-align:center;letter-spacing:2px;margin-bottom:28px;line-height:1}
+.fm{color:#F0997B}.fu{color:#5DCAA5}.fh{color:#85B7EB}
+.fp{color:#EF9F27}.feq{color:#9BBDD4;margin:0 8px}
+.fdiv{display:inline-block;vertical-align:middle;text-align:center;line-height:1.1}
+.fdiv .num{display:block;font-size:30px;padding-bottom:4px}
+.fdiv .bar{display:block;border-top:3px solid #9BBDD4;margin:0 4px}
+.fdiv .den{display:block;font-size:28px;padding-top:4px}
+
+/* Schieberegler */
+.sliders{display:flex;flex-direction:column;gap:18px;margin-bottom:28px}
+.sl-row{display:flex;align-items:center;gap:14px}
+.sl-label{font-size:14px;font-weight:700;width:46px;flex-shrink:0}
+.sl-desc{font-size:12px;color:#9BBDD4;width:140px;flex-shrink:0}
+input[type=range]{flex:1;height:6px;cursor:pointer;accent-color:#EF9F27;border-radius:3px}
+.sl-val{font-size:16px;font-weight:700;width:86px;text-align:right;flex-shrink:0;font-family:Cambria,serif}
+
+/* Ergebnis-Box */
+.result{border-radius:12px;padding:22px 28px;text-align:center;margin-bottom:18px;
+  transition:background .25s}
+.result-label{font-size:13px;margin-bottom:6px;opacity:.8}
+.result-p{font-family:Cambria,Georgia,serif;font-size:56px;font-weight:700;
+  line-height:1;transition:color .25s}
+.result-sub{font-size:13px;margin-top:8px;font-weight:500}
+
+/* Erklärungszeile */
+.erkl{background:#162F47;border-radius:10px;padding:14px 18px;
+  font-size:13px;color:#9BBDD4;line-height:1.6;text-align:center}
+.erkl b{color:#EF9F27}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="headline">Spiel selbst damit – was passiert mit P?</div>
+  <div class="sub">Quantitätsgleichung &nbsp;·&nbsp; P = M · U / H</div>
+
+  <div class="formel">
+    <span class="fp">P</span>
+    <span class="feq">=</span>
+    <span class="fdiv">
+      <span class="num"><span class="fm">M</span> <span style="color:#9BBDD4;font-size:24px">·</span> <span class="fu">U</span></span>
+      <span class="bar"></span>
+      <span class="den"><span class="fh">H</span></span>
+    </span>
+  </div>
+
+  <div class="sliders">
+    <div class="sl-row">
+      <span class="sl-label" style="color:#F0997B">M</span>
+      <span class="sl-desc">Geldmenge</span>
+      <input type="range" id="sl-m" min="50000" max="240000" step="5000" value="120000">
+      <span class="sl-val" id="out-m" style="color:#F0997B">120.000</span>
+    </div>
+    <div class="sl-row">
+      <span class="sl-label" style="color:#5DCAA5">U</span>
+      <span class="sl-desc">Umlaufgeschwindigkeit</span>
+      <input type="range" id="sl-u" min="0.5" max="4" step="0.1" value="1">
+      <span class="sl-val" id="out-u" style="color:#5DCAA5">1,0</span>
+    </div>
+    <div class="sl-row">
+      <span class="sl-label" style="color:#85B7EB">H</span>
+      <span class="sl-desc">Handelsvolumen</span>
+      <input type="range" id="sl-h" min="50000" max="200000" step="5000" value="100000">
+      <span class="sl-val" id="out-h" style="color:#85B7EB">100.000</span>
+    </div>
+  </div>
+
+  <div class="result" id="result-box" style="background:#412402">
+    <div class="result-label">Preisniveau P = M · U / H</div>
+    <div class="result-p" id="result-p" style="color:#EF9F27">1,20</div>
+    <div class="result-sub" id="result-sub">Preise 20 % über Basisjahr</div>
+  </div>
+
+  <div class="erkl" id="erkl">
+    M = <b id="e-m">120.000</b> &nbsp;·&nbsp; U = <b id="e-u">1,0</b> &nbsp;=&nbsp; <b id="e-mu">120.000</b>
+    &nbsp;/&nbsp; H = <b id="e-h">100.000</b>
+    &nbsp;=&nbsp; P = <b id="e-p">1,20</b>
+  </div>
+</div>
+
+<script>
+function fmtDE(n){return Math.round(n).toLocaleString('de-DE');}
+function fmtF(n,d){return n.toFixed(d==null?2:d).replace('.',',');}
+
+// Farb- und Text-Zustände
+const states=[
+  {max:0.94, bg:"#042C53", pc:"#85B7EB", sub:"Deflation – Preise sinken"},
+  {max:1.05, bg:"#085041", pc:"#5DCAA5", sub:"Stabile Preise – nahe am Basisjahr"},
+  {max:1.40, bg:"#412402", pc:"#EF9F27", sub:null},   // moderat, text dynamisch
+  {max:2.50, bg:"#501313", pc:"#F09595", sub:null},   // hoch
+  {max:99,   bg:"#26215C", pc:"#AFA9EC", sub:null},   // extrem
+];
+
+function update(){
+  const M=+document.getElementById('sl-m').value;
+  const U=+document.getElementById('sl-u').value;
+  const H=+document.getElementById('sl-h').value;
+
+  document.getElementById('out-m').textContent=fmtDE(M);
+  document.getElementById('out-u').textContent=fmtF(U,1);
+  document.getElementById('out-h').textContent=fmtDE(H);
+
+  const MU=M*U;
+  const P=MU/H;
+  const pct=Math.round((P-1)*100);
+
+  document.getElementById('result-p').textContent=fmtF(P,2);
+  document.getElementById('e-m').textContent=fmtDE(M);
+  document.getElementById('e-u').textContent=fmtF(U,1);
+  document.getElementById('e-mu').textContent=fmtDE(Math.round(MU));
+  document.getElementById('e-h').textContent=fmtDE(H);
+  document.getElementById('e-p').textContent=fmtF(P,2);
+
+  // Zustand wählen
+  let st=states[states.length-1];
+  for(const s of states){if(P<=s.max){st=s;break;}}
+
+  document.getElementById('result-box').style.background=st.bg;
+  document.getElementById('result-p').style.color=st.pc;
+
+  let sub=st.sub;
+  if(!sub){
+    if(P<=1.40) sub='Moderate Inflation: Preise +'+(pct)+' % über Basisjahr';
+    else if(P<=2.5) sub='Hohe Inflation: Preise +'+(pct)+' % über Basisjahr!';
+    else sub='Hyperinflation: Preise +'+(pct)+' % – Kaufkraft kollabiert!';
+  } else if(P<1){
+    sub='Deflation: Preise '+(pct)+' % unter Basisjahr';
+  }
+  document.getElementById('result-sub').textContent=sub;
+}
+
+['sl-m','sl-u','sl-h'].forEach(id=>
+  document.getElementById(id).addEventListener('input',update));
+update();
+</script>
+</body>
+</html>
